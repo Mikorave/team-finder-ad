@@ -4,14 +4,14 @@
 <header class="site-header">
     <div class="container">
         <div class="header-content">
-            <a href="/projects/list" class="logo-link">TeamFinder</a>
+            <a href="{% url 'projects:project_list' %}" class="logo-link">TeamFinder</a>
 
             <nav class="main-nav">
-                <a href="/projects/list" class="nav-link">
+                <a href="{% url 'projects:project_list' %}" class="nav-link">
                     {% include 'includes/svg/home.html' %}
                     <p>Главная</p>
                 </a>
-                <a href="/users/list" class="nav-link">
+                <a href="{% url 'users:participants' %}" class="nav-link">
                     {% include 'includes/svg/participants.html' %}
                     <p>Участники</p>
                 </a>
@@ -23,30 +23,31 @@
                     {% include 'includes/svg/plus.html' %}
                     <p>Создать проект</p>
                 </a>
-                <a class="user-menu nav-link">
+                <button type="button" class="user-menu nav-link" aria-label="Меню профиля"
+                        aria-expanded="false" aria-controls="userSidebar">
                     {% if request.user.avatar %}
                         <img src="{{ request.user.avatar.url }}" alt="Аватар" class="avatar">
                     {% else %}
                         <img src="{% static 'images/default-avatar.png' %}" alt="Аватар по умолчанию" class="avatar">
                     {% endif %}
                     <span class="username">{{ request.user.name }} {{ request.user.surname }}</span>
-                </a>
+                </button>
                 {% else %}
-                <button class="button button-login nav-link" onclick="window.location.href='/users/login/'">
+                <a class="button button-login nav-link" href="{% url 'users:login' %}">
                     {% include 'includes/svg/login.html' %}
                     <p>Войти</p>
-                </button>
-                <button class="button button-register nav-link black" onclick="window.location.href='/users/register/'">
+                </a>
+                <a class="button button-register nav-link black" href="{% url 'users:register' %}">
                     {% include 'includes/svg/register.html' %}
                     <p>Регистрация</p>
-                </button>
+                </a>
                 {% endif %}
             </div>
         </div>
     </div>
 </header>
 {% if request.user.is_authenticated %}
-<div id="userSidebar" class="user-sidebar">
+<div id="userSidebar" class="user-sidebar" inert>
     <div class="sidebar-content">
         <a href="{% url 'users:user_details' request.user.pk %}"><span>{% include 'includes/svg/profile.html' %} Мой профиль</span></a>
         <a href="{% url 'projects:favorite_projects' %}"><span>{% include 'includes/svg/heart.html' %} Избранное</span></a>
@@ -54,7 +55,7 @@
         <a href="{% url 'users:change_password' %}"><span>{% include 'includes/svg/lock.html' %} Сменить пароль</span></a>
         <a href="#"
            class="share-button"
-           data-url="/users/{{ request.user.id }}">
+           data-url="{{ request.user.get_absolute_url }}">
             {% include 'includes/svg/share.html' %} Поделиться профилем
         </a>
         <hr class="sidebar-divider">

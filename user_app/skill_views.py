@@ -72,13 +72,15 @@ def add_skill(request, pk):
         skill, created = find_or_create_skill(form.cleaned_data["name"])
 
     _, added = User.skills.through.objects.get_or_create(user=user, skill=skill)
-    return JsonResponse({
-        "id": skill.pk,
-        "skill_id": skill.pk,
-        "name": skill.name,
-        "created": created,
-        "added": added,
-    })
+    return JsonResponse(
+        {
+            "id": skill.pk,
+            "skill_id": skill.pk,
+            "name": skill.name,
+            "created": created,
+            "added": added,
+        }
+    )
 
 
 @require_POST

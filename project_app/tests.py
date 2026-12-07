@@ -16,8 +16,13 @@ class ProjectTests(TestCase):
         settings = override_settings(MEDIA_ROOT=media.name)
         settings.enable()
         self.addCleanup(settings.disable)
-        self.owner = User.objects.create_user(email="owner@example.com", name="Иван", surname="Петров")
-        self.projects = [Project.objects.create(name=f"Проект {number}", owner=self.owner) for number in range(13)]
+        self.owner = User.objects.create_user(
+            email="owner@example.com", name="Иван", surname="Петров"
+        )
+        self.projects = [
+            Project.objects.create(name=f"Проект {number}", owner=self.owner)
+            for number in range(13)
+        ]
 
     def test_home_redirect_and_project_pagination(self):
         url = reverse("projects:project_list")
@@ -59,10 +64,15 @@ class ProjectTests(TestCase):
     def test_publish_project_assigns_author_and_participant(self):
         self.client.force_login(self.owner)
         url = reverse("projects:create_project")
-        response = self.client.post(url, {
-            "name": "Командный проект", "status": "open", "github_url": "https://github.com/team/demo",
-            "owner": 99999,
-        })
+        response = self.client.post(
+            url,
+            {
+                "name": "Командный проект",
+                "status": "open",
+                "github_url": "https://github.com/team/demo",
+                "owner": 99999,
+            },
+        )
         project = Project.objects.get(name="Командный проект")
         self.assertRedirects(response, project.get_absolute_url())
         self.assertEqual(project.owner, self.owner)
@@ -70,9 +80,14 @@ class ProjectTests(TestCase):
 
     def test_project_form_rejects_empty_name_and_external_repository(self):
         self.client.force_login(self.owner)
-        response = self.client.post(reverse("projects:create_project"), {
-            "name": " ", "status": "open", "github_url": "https://github.com.example.org/team/demo",
-        })
+        response = self.client.post(
+            reverse("projects:create_project"),
+            {
+                "name": " ",
+                "status": "open",
+                "github_url": "https://github.com.example.org/team/demo",
+            },
+        )
         self.assertEqual(set(response.context["form"].errors), {"name", "github_url"})
         self.assertEqual(Project.objects.count(), 13)
 
@@ -81,7 +96,9 @@ class ProjectTests(TestCase):
         edit_url = reverse("projects:edit_project", args=[project.pk])
         complete_url = reverse("projects:complete_project", args=[project.pk])
         self.assertRedirects(self.client.get(edit_url), f"{reverse('users:login')}?next={edit_url}")
-        visitor = User.objects.create_user(email="visitor@example.com", name="Анна", surname="Иванова")
+        visitor = User.objects.create_user(
+            email="visitor@example.com", name="Анна", surname="Иванова"
+        )
         self.client.force_login(visitor)
         self.assertEqual(self.client.get(edit_url).status_code, 403)
         self.assertEqual(self.client.post(edit_url).status_code, 403)
@@ -96,7 +113,9 @@ class ProjectTests(TestCase):
         project.refresh_from_db()
         self.assertEqual(project.name, "Новое название")
         self.assertEqual(project.status, Project.Status.CLOSED)
-        self.assertNotContains(self.client.get(project.get_absolute_url()), 'id="complete-project-btn"')
+        self.assertNotContains(
+            self.client.get(project.get_absolute_url()), 'id="complete-project-btn"'
+        )
 
     def test_participant_can_leave_after_project_is_closed(self):
         project = self.projects[0]
@@ -105,7 +124,9 @@ class ProjectTests(TestCase):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.post(url).status_code, 403)
 
-        visitor = User.objects.create_user(email="visitor@example.com", name="Анна", surname="Иванова")
+        visitor = User.objects.create_user(
+            email="visitor@example.com", name="Анна", surname="Иванова"
+        )
         self.client.force_login(visitor)
         self.assertContains(self.client.get(project.get_absolute_url()), 'id="participate-btn"')
         response = self.client.post(url)
@@ -130,9 +151,13 @@ class ProjectTests(TestCase):
         self.assertTrue(self.client.post(url).json()["favorited"])
         self.assertEqual(list(self.client.get(favorites_url).context["projects"]), [project])
         self.assertContains(self.client.get(project.get_absolute_url()), 'aria-pressed="true"')
-        self.assertContains(self.client.get(reverse("projects:project_list")), 'aria-pressed="true"', count=1)
+        self.assertContains(
+            self.client.get(reverse("projects:project_list")), 'aria-pressed="true"', count=1
+        )
 
-        visitor = User.objects.create_user(email="visitor@example.com", name="Анна", surname="Иванова")
+        visitor = User.objects.create_user(
+            email="visitor@example.com", name="Анна", surname="Иванова"
+        )
         self.client.force_login(visitor)
         self.assertEqual(list(self.client.get(favorites_url).context["projects"]), [])
         self.assertContains(self.client.get(project.get_absolute_url()), 'aria-pressed="false"')

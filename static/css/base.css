@@ -93,6 +93,31 @@ button {
   margin: 0;
 }
 
+.share-panel {
+  position: fixed;
+  z-index: 110;
+  top: 16px;
+  right: 16px;
+  width: min(320px, calc(100vw - 64px));
+  padding: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 4px 16px #0002;
+}
+
+.share-close {
+  float: right;
+  padding: 0 6px;
+}
+
+#share-link {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px;
+}
+
 svg {
   width: 16px;
   height: 16px;

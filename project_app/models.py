@@ -11,15 +11,19 @@ class Project(models.Model):
     name = models.CharField("Название", max_length=200)
     description = models.TextField("Описание", blank=True)
     owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL, verbose_name="Автор",
-        on_delete=models.CASCADE, related_name="owned_projects",
+        settings.AUTH_USER_MODEL,
+        verbose_name="Автор",
+        on_delete=models.CASCADE,
+        related_name="owned_projects",
     )
     created_at = models.DateTimeField("Дата публикации", auto_now_add=True, db_index=True)
     github_url = models.URLField("GitHub", blank=True)
     status = models.CharField("Статус", max_length=6, choices=Status.choices, default=Status.OPEN)
     participants = models.ManyToManyField(
-        settings.AUTH_USER_MODEL, verbose_name="Участники",
-        related_name="participated_projects", blank=True,
+        settings.AUTH_USER_MODEL,
+        verbose_name="Участники",
+        related_name="participated_projects",
+        blank=True,
     )
 
     class Meta:
@@ -27,8 +31,9 @@ class Project(models.Model):
         verbose_name = "проект"
         verbose_name_plural = "проекты"
         constraints = [
-            models.CheckConstraint(condition=models.Q(status__in=["open", "closed"]),
-                                   name="valid_project_status"),
+            models.CheckConstraint(
+                condition=models.Q(status__in=["open", "closed"]), name="valid_project_status"
+            ),
         ]
 
     def __str__(self):

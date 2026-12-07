@@ -22,7 +22,8 @@ class EmailValidationMixin:
 
 class RegistrationForm(EmailValidationMixin, forms.ModelForm):
     password = forms.CharField(
-        label="Пароль", strip=False,
+        label="Пароль",
+        strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         help_text=password_validation.password_validators_help_text_html(),
     )
@@ -55,7 +56,8 @@ class LoginForm(forms.Form):
         widget=forms.EmailInput(attrs={"autocomplete": "username"}),
     )
     password = forms.CharField(
-        label="Пароль", strip=False,
+        label="Пароль",
+        strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
 
@@ -67,7 +69,9 @@ class LoginForm(forms.Form):
     def clean(self):
         data = super().clean()
         if data.get("email") and data.get("password"):
-            self.user = authenticate(self.request, email=data["email"].lower(), password=data["password"])
+            self.user = authenticate(
+                self.request, email=data["email"].lower(), password=data["password"]
+            )
             if self.user is None:
                 raise ValidationError("Неверный email или пароль.")
         return data
@@ -110,7 +114,9 @@ class ProfileForm(EmailValidationMixin, forms.ModelForm):
     def save_skills(self, user):
         if self.cleaned_data["update_skills"]:
             names = self.cleaned_data["skill_names"]
-            user.skills.set([find_or_create_skill(name)[0] for name in sorted(names, key=str.casefold)])
+            user.skills.set(
+                [find_or_create_skill(name)[0] for name in sorted(names, key=str.casefold)]
+            )
 
 
 class AdminUserCreationForm(EmailValidationMixin, UserCreationForm):

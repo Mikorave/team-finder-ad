@@ -4,7 +4,6 @@ from django.db.models.functions import Lower
 
 from .models import Skill
 
-
 SKILL_NAME_LENGTH = Skill._meta.get_field("name").max_length
 
 

@@ -6,7 +6,11 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods, require_POST, require_safe
+from django.views.decorators.http import (
+    require_http_methods,
+    require_POST,
+    require_safe,
+)
 
 from .forms import ProjectForm
 from .models import Project
@@ -25,14 +29,20 @@ def projects_for(user):
 def project_list(request):
     projects = projects_for(request.user).filter(status=Project.Status.OPEN)
     page = Paginator(projects, 12).get_page(request.GET.get("page"))
-    return render(request, "projects/project_list.html", {"projects": page.object_list, "page_obj": page})
+    return render(
+        request, "projects/project_list.html", {"projects": page.object_list, "page_obj": page}
+    )
 
 
 @require_safe
 def project_details(request, pk):
     project = get_object_or_404(projects_for(request.user), pk=pk)
     is_participant = request.user.is_authenticated and request.user in project.participants.all()
-    return render(request, "projects/project-details.html", {"project": project, "is_participant": is_participant})
+    return render(
+        request,
+        "projects/project-details.html",
+        {"project": project, "is_participant": is_participant},
+    )
 
 
 @login_required
@@ -99,12 +109,14 @@ def toggle_participate(request, pk):
         is_participant = True
     else:
         return JsonResponse({"status": "error", "message": "Набор в проект закрыт."}, status=409)
-    return JsonResponse({
-        "status": "ok",
-        "participant": is_participant,
-        "participants_count": project.participants.count(),
-        "project_status": project.status,
-    })
+    return JsonResponse(
+        {
+            "status": "ok",
+            "participant": is_participant,
+            "participants_count": project.participants.count(),
+            "project_status": project.status,
+        }
+    )
 
 
 @login_required

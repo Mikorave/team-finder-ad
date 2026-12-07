@@ -3,7 +3,9 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}TeamFinder{% endblock %}</title>
+    <link rel="icon" href="{% static 'images/default-avatar.png' %}" type="image/png">
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/header.css' %}">
     {% block extra_css %}{% endblock %}
@@ -18,6 +20,11 @@
 </div>
 {% endif %}
 {% block content %}{% endblock %}
+<div class="share-panel" hidden>
+    <label for="share-link">Скопируйте ссылку</label>
+    <button class="share-close" type="button" aria-label="Закрыть">×</button>
+    <input id="share-link" type="url" readonly>
+</div>
 <script src="{% static 'js/utils.js' %}"></script>
 <script src="{% static 'js/share.js' %}"></script>
 <script src="{% static 'js/header.js' %}"></script>

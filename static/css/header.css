@@ -172,3 +172,21 @@
   opacity: 1;
   pointer-events: auto;
 }
+
+@media (max-width: 720px) {
+  .header-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .main-nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .user-actions {
+    gap: 4px;
+  }
+}

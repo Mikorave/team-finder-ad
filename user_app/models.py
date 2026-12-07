@@ -34,8 +34,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     about = models.TextField("О себе", max_length=256, blank=True)
     skills = models.ManyToManyField(Skill, verbose_name="Навыки", related_name="users", blank=True)
     favorites = models.ManyToManyField(
-        "project_app.Project", verbose_name="Избранные проекты",
-        related_name="interested_users", blank=True,
+        "project_app.Project",
+        verbose_name="Избранные проекты",
+        related_name="interested_users",
+        blank=True,
     )
     is_active = models.BooleanField("Активен", default=True)
     is_staff = models.BooleanField("Доступ в админку", default=False)
@@ -52,7 +54,9 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name_plural = "пользователи"
         constraints = [
             models.UniqueConstraint(Lower("email"), name="unique_user_email_ci"),
-            models.UniqueConstraint(fields=["phone"], condition=~models.Q(phone=""), name="unique_user_phone"),
+            models.UniqueConstraint(
+                fields=["phone"], condition=~models.Q(phone=""), name="unique_user_phone"
+            ),
         ]
 
     def __str__(self):
