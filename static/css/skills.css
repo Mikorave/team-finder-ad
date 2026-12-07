@@ -24,6 +24,7 @@
 
 .skill-input-wrapper { position:relative; margin-top:8px; }
 .skill-input-wrapper.hidden { display:none; }
+.skill-picker [hidden] { display: none; }
 
 #skill-input {
   padding:6px 12px; border:1px solid #aaa; border-radius:16px; font-size:13px; width:220px;
@@ -34,7 +35,14 @@
   max-height:150px; overflow-y:auto; list-style:none; margin:4px 0 0; padding:0; z-index:100;
 }
 .skill-suggestions.hidden { display:none; }
-.skill-suggestions li { padding:6px 10px; cursor:pointer; }
-.skill-suggestions li:hover { background:#eee; }
+.skill-suggestions button {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  text-align: left;
+}
 
-.skill-suggestions li.create-new { font-style:italic; }
+.skill-suggestions button:hover,
+.skill-suggestions button:focus-visible { background: #eee; }
+.cancel-skill-btn { margin-left: 8px; }
+.skill-feedback { color: #b91c1c; }

@@ -1,0 +1,31 @@
+<div class="skill-picker"
+     data-edit-mode="{% if staged %}staged{% else %}live{% endif %}"
+     data-search-url="{% url 'users:search_skills' %}"
+     {% if not staged %}
+     data-add-url="{% url 'users:add_skill' user.pk %}"
+     data-remove-url="{% url 'users:remove_skill' user.pk 0 %}"
+     {% endif %}>
+    {% if staged %}
+        <input type="hidden" name="update_skills" value="{{ form.update_skills.value|yesno:'true,false,false' }}">
+    {% endif %}
+    <div class="skills-container">
+        {% if staged %}
+            {% for name in skill_names %}
+                {% include 'includes/skill-chip.html' with skill_name=name editable=True %}
+            {% endfor %}
+        {% else %}
+            {% for skill in user.skills.all %}
+                {% include 'includes/skill-chip.html' with skill_name=skill.name skill_id=skill.id editable=True %}
+            {% endfor %}
+        {% endif %}
+        <span class="skill-empty" {% if skill_names or user.skills.all and not staged %}hidden{% endif %}>Навыки не указаны</span>
+        <button type="button" class="add-skill-btn" aria-expanded="false">+ Добавить навык</button>
+    </div>
+    <div class="skill-input-wrapper" hidden>
+        <label for="skill-input">Название навыка</label>
+        <input type="text" id="skill-input" maxlength="124" autocomplete="off">
+        <button type="button" class="cancel-skill-btn">Отмена</button>
+        <ul class="skill-suggestions" aria-label="Подсказки" hidden></ul>
+    </div>
+    <p class="skill-feedback" role="status" hidden></p>
+</div>

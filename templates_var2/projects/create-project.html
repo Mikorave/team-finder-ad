@@ -46,8 +46,8 @@
     {% endif %}
 
     <div class="form-actions">
-      <a href="/" class="cancel-button">Отмена</a>
-      <button type="submit" class="save-button">{% if is_edit %}Сохранить{% else %}Опубликовать{% endif %}</button>
+      <a href="{% if is_edit %}{{ form.instance.get_absolute_url }}{% else %}{% url 'projects:project_list' %}{% endif %}" class="cancel-button">Отмена</a>
+      <button type="submit" class="save-button">{% if is_edit %}Сохранить изменения{% else %}Опубликовать{% endif %}</button>
     </div>
   </form>
 </div>

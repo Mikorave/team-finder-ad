@@ -1,0 +1,16 @@
+{% load static %}
+<a href="{{ member.get_absolute_url }}" id="participant-{{ member.pk }}">
+    <div class="participant-item">
+        {% if member.avatar %}
+            <img src="{{ member.avatar.url }}" alt="Аватар" class="participant-avatar">
+        {% else %}
+            <img src="{% static 'images/default-avatar.png' %}" alt="Аватар по умолчанию" class="participant-avatar">
+        {% endif %}
+        <div class="participant-info">
+            <span class="participant-name">{{ member.name }} {{ member.surname }}</span>
+            <span class="participant-role">
+                {% if member.pk == project.owner_id %}Автор проекта{% else %}Участник{% endif %}
+            </span>
+        </div>
+    </div>
+</a>

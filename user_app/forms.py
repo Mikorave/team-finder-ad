@@ -2,8 +2,10 @@ from django import forms
 from django.contrib.auth import authenticate, password_validation
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
 
 from .models import User
+from .skills import SkillNameField, find_or_create_skill
 from .validators import normalize_phone
 
 
@@ -71,7 +73,18 @@ class LoginForm(forms.Form):
         return data
 
 
+class SkillNamesField(forms.Field):
+    widget = forms.SelectMultiple
+
+    def clean(self, values):
+        names = [SkillNameField().clean(value) for value in (values or [])]
+        return list(dict.fromkeys(names))
+
+
 class ProfileForm(EmailValidationMixin, forms.ModelForm):
+    update_skills = forms.BooleanField(required=False)
+    skill_names = SkillNamesField(required=False)
+
     class Meta:
         model = User
         fields = ("name", "surname", "email", "avatar", "about", "phone", "github_url")
@@ -90,9 +103,14 @@ class ProfileForm(EmailValidationMixin, forms.ModelForm):
 
     def clean_avatar(self):
         avatar = self.cleaned_data.get("avatar")
-        if avatar and avatar.size > 5 * 1024 * 1024:
+        if isinstance(avatar, UploadedFile) and avatar.size > 5 * 1024 * 1024:
             raise ValidationError("Размер аватара не должен превышать 5 МБ.")
         return avatar
+
+    def save_skills(self, user):
+        if self.cleaned_data["update_skills"]:
+            names = self.cleaned_data["skill_names"]
+            user.skills.set([find_or_create_skill(name)[0] for name in sorted(names, key=str.casefold)])
 
 
 class AdminUserCreationForm(EmailValidationMixin, UserCreationForm):

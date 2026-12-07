@@ -1,0 +1,7 @@
+<span class="skill-chip"{% if skill_id %} data-id="{{ skill_id }}"{% endif %}>
+    <span class="skill-name">{{ skill_name }}</span>
+    {% if staged %}<input type="hidden" name="skill_names" value="{{ skill_name }}">{% endif %}
+    {% if editable %}
+        <button type="button" class="remove-skill-btn" aria-label="Удалить навык {{ skill_name }}">×</button>
+    {% endif %}
+</span>

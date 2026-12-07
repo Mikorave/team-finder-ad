@@ -1,0 +1,10 @@
+{% if request.user.is_authenticated %}
+<button type="button"
+        class="project-fav-icon {% if project.is_favorite %}favorite{% else %}not-favorite{% endif %}"
+        data-favorite-url="{% url 'projects:toggle_favorite' project.pk %}"
+        aria-label="Избранное"
+        aria-pressed="{{ project.is_favorite|yesno:'true,false' }}"
+        title="{% if project.is_favorite %}Убрать из избранного{% else %}Добавить в избранное{% endif %}">
+    {% include 'includes/svg/heart.html' %}
+</button>
+{% endif %}

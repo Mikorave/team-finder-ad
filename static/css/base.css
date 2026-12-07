@@ -81,6 +81,18 @@ button {
   stroke: #555555;
 }
 
+.project-fav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+.project-fav-icon svg {
+  margin: 0;
+}
+
 svg {
   width: 16px;
   height: 16px;
