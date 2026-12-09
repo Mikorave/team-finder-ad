@@ -1,4 +1,14 @@
 from django.contrib.auth.base_user import BaseUserManager
+from django.db import models
+from django.db.models.functions import Lower
+
+
+class SkillManager(models.Manager):
+    def get_or_create_by_name(self, name):
+        return self.alias(name_key=Lower("name")).get_or_create(
+            name_key__exact=Lower(models.Value(name)),
+            defaults={"name": name},
+        )
 
 
 class UserManager(BaseUserManager):

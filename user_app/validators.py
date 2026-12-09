@@ -3,13 +3,18 @@ from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
 
+from .constants import PHONE_SUBSCRIBER_LENGTH
+
+PHONE_PATTERN = re.compile(rf"(?:8|\+7)([0-9]{{{PHONE_SUBSCRIBER_LENGTH}}})")
+
 
 def normalize_phone(value):
     if not value:
         return ""
-    if not re.fullmatch(r"(?:8|\+7)[0-9]{10}", value):
+    match = PHONE_PATTERN.fullmatch(value)
+    if not match:
         raise ValidationError("Введите телефон в формате 8XXXXXXXXXX или +7XXXXXXXXXX.")
-    return "+7" + value[-10:]
+    return "+7" + match[1]
 
 
 def validate_phone(value):

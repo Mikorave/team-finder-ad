@@ -23,7 +23,7 @@
     </div>
     <div class="skill-input-wrapper" hidden>
         <label for="skill-input">Название навыка</label>
-        <input type="text" id="skill-input" maxlength="124" autocomplete="off">
+        <input type="text" id="skill-input" maxlength="{{ skill_name_max_length }}" autocomplete="off">
         <button type="button" class="cancel-skill-btn">Отмена</button>
         <ul class="skill-suggestions" aria-label="Подсказки" hidden></ul>
     </div>

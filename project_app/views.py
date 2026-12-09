@@ -1,7 +1,8 @@
+from http import HTTPStatus
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.http import JsonResponse
@@ -12,31 +13,32 @@ from django.views.decorators.http import (
     require_safe,
 )
 
+from team_finder.constants import FIRST_PAGE
+from team_finder.pagination import paginate
+
 from .forms import ProjectForm
 from .models import Project
 
 
-def projects_for(user):
+def get_projects_for_user(user):
     projects = Project.objects.select_related("owner").prefetch_related("participants")
-    if user.is_authenticated:
-        projects = projects.annotate(
-            is_favorite=Exists(user.favorites.filter(pk=OuterRef("pk"))),
-        )
-    return projects
+    if not user.is_authenticated:
+        return projects
+    return projects.annotate(is_favorite=Exists(user.favorites.filter(pk=OuterRef("pk"))))
 
 
 @require_safe
-def project_list(request):
-    projects = projects_for(request.user).filter(status=Project.Status.OPEN)
-    page = Paginator(projects, 12).get_page(request.GET.get("page"))
+def show_project_list(request):
+    projects = get_projects_for_user(request.user).filter(status=Project.Status.OPEN)
+    page = paginate(projects, request.GET.get("page", FIRST_PAGE))
     return render(
         request, "projects/project_list.html", {"projects": page.object_list, "page_obj": page}
     )
 
 
 @require_safe
-def project_details(request, pk):
-    project = get_object_or_404(projects_for(request.user), pk=pk)
+def show_project_details(request, pk):
+    project = get_object_or_404(get_projects_for_user(request.user), pk=pk)
     is_participant = request.user.is_authenticated and request.user in project.participants.all()
     return render(
         request,
@@ -47,8 +49,8 @@ def project_details(request, pk):
 
 @login_required
 @require_safe
-def favorite_projects(request):
-    projects = projects_for(request.user).filter(interested_users=request.user)
+def show_favorite_projects(request):
+    projects = get_projects_for_user(request.user).filter(interested_users=request.user)
     return render(request, "projects/favorite_projects.html", {"projects": projects})
 
 
@@ -56,15 +58,16 @@ def favorite_projects(request):
 @require_http_methods(["GET", "POST"])
 def create_project(request):
     form = ProjectForm(request.POST if request.method == "POST" else None)
-    if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            project = form.save(commit=False)
-            project.owner = request.user
-            project.save()
-            project.participants.add(request.user)
-        messages.success(request, "Проект опубликован.")
-        return redirect(project)
-    return render(request, "projects/create-project.html", {"form": form})
+    if request.method != "POST" or not form.is_valid():
+        return render(request, "projects/create-project.html", {"form": form})
+
+    with transaction.atomic():
+        project = form.save(commit=False)
+        project.owner = request.user
+        project.save()
+        project.participants.add(request.user)
+    messages.success(request, "Проект опубликован.")
+    return redirect(project)
 
 
 @login_required
@@ -74,11 +77,12 @@ def edit_project(request, pk):
     if project.owner_id != request.user.pk:
         raise PermissionDenied
     form = ProjectForm(request.POST if request.method == "POST" else None, instance=project)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Изменения сохранены.")
-        return redirect(project)
-    return render(request, "projects/create-project.html", {"form": form, "is_edit": True})
+    if request.method != "POST" or not form.is_valid():
+        return render(request, "projects/create-project.html", {"form": form, "is_edit": True})
+
+    form.save()
+    messages.success(request, "Изменения сохранены.")
+    return redirect(project)
 
 
 @login_required
@@ -101,18 +105,22 @@ def toggle_participate(request, pk):
     project = get_object_or_404(Project.objects.select_for_update(), pk=pk)
     if project.owner_id == request.user.pk:
         raise PermissionDenied
-    if project.participants.filter(pk=request.user.pk).exists():
+
+    was_participant = project.participants.filter(pk=request.user.pk).exists()
+    if not was_participant and project.status != Project.Status.OPEN:
+        return JsonResponse(
+            {"status": "error", "message": "Набор в проект закрыт."},
+            status=HTTPStatus.CONFLICT,
+        )
+
+    if was_participant:
         project.participants.remove(request.user)
-        is_participant = False
-    elif project.status == Project.Status.OPEN:
-        project.participants.add(request.user)
-        is_participant = True
     else:
-        return JsonResponse({"status": "error", "message": "Набор в проект закрыт."}, status=409)
+        project.participants.add(request.user)
     return JsonResponse(
         {
             "status": "ok",
-            "participant": is_participant,
+            "participant": not was_participant,
             "participants_count": project.participants.count(),
             "project_status": project.status,
         }

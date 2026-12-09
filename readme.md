@@ -19,7 +19,7 @@ python -m pip install -r requirements.txt
 Copy-Item .env_example .env
 ```
 
-Если `.env` уже заполнен, сохраните его значения. Установите `TASK_VERSION=2` и собственный `DJANGO_SECRET_KEY`. Параметры PostgreSQL в `.env` используются приложением и контейнером. `POSTGRES_PORT` задаёт внешний порт контейнера, по умолчанию 5436. При локальном запуске Django укажите `POSTGRES_HOST=localhost`.
+Если `.env` уже заполнен, сохраните его значения. Установите собственный `DJANGO_SECRET_KEY`. Параметры PostgreSQL в `.env` используются приложением и контейнером. `POSTGRES_PORT` задаёт внешний порт контейнера, по умолчанию 5436. При локальном запуске Django укажите `POSTGRES_HOST=localhost`.
 
 ```powershell
 docker compose up -d --wait
@@ -52,24 +52,14 @@ python manage.py runserver
 
 ## Проверки
 
-На работающем PostgreSQL:
+Выполните на работающем PostgreSQL.
 
 ```powershell
 python manage.py check
 python manage.py makemigrations --check --dry-run
-python manage.py test
 ```
 
-Пользователь PostgreSQL должен иметь право создавать тестовую базу. Пользователь из стандартного Docker-контейнера это право имеет.
-
-Без PostgreSQL можно проверить код и миграции на временной SQLite:
-
-```powershell
-python manage.py test --settings=team_finder.test_settings
-python manage.py makemigrations --check --dry-run --settings=team_finder.test_settings
-```
-
-Основные настройки всегда используют PostgreSQL. SQLite включается только явно указанными настройками тестов.
+После запуска можно войти под демонстрационным аккаунтом, добавить навык в своём профиле и проверить фильтр на странице участников.
 
 ## Файлы и настройки
 

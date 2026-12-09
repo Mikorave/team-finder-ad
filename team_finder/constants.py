@@ -1,0 +1,2 @@
+FIRST_PAGE = 1
+PAGE_SIZE = 12

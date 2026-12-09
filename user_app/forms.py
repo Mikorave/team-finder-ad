@@ -4,8 +4,13 @@ from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 
-from .models import User
-from .skills import SkillNameField, find_or_create_skill
+from .constants import (
+    MAX_AVATAR_SIZE_BYTES,
+    MAX_AVATAR_SIZE_MB,
+    MAX_SKILL_ID,
+    SKILL_NAME_MAX_LENGTH,
+)
+from .models import Skill, User
 from .validators import normalize_phone
 
 
@@ -36,11 +41,12 @@ class RegistrationForm(EmailValidationMixin, forms.ModelForm):
     def _post_clean(self):
         super()._post_clean()
         password = self.cleaned_data.get("password")
-        if password:
-            try:
-                password_validation.validate_password(password, self.instance)
-            except ValidationError as error:
-                self.add_error("password", error)
+        if not password:
+            return
+        try:
+            password_validation.validate_password(password, self.instance)
+        except ValidationError as error:
+            self.add_error("password", error)
 
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -68,12 +74,37 @@ class LoginForm(forms.Form):
 
     def clean(self):
         data = super().clean()
-        if data.get("email") and data.get("password"):
-            self.user = authenticate(
-                self.request, email=data["email"].lower(), password=data["password"]
-            )
-            if self.user is None:
-                raise ValidationError("Неверный email или пароль.")
+        if not data.get("email") or not data.get("password"):
+            return data
+        self.user = authenticate(
+            self.request, email=data["email"].lower(), password=data["password"]
+        )
+        if self.user is None:
+            raise ValidationError("Неверный email или пароль.")
+        return data
+
+
+class SkillNameField(forms.CharField):
+    def __init__(self, **kwargs):
+        super().__init__(max_length=SKILL_NAME_MAX_LENGTH, **kwargs)
+
+    def clean(self, value):
+        if value is not None and not isinstance(value, str):
+            raise ValidationError("Название навыка должно быть строкой.")
+        name = super().clean(value)
+        if name and not name.isprintable():
+            raise ValidationError("Введите название навыка без управляющих символов.")
+        return name
+
+
+class AddSkillForm(forms.Form):
+    skill_id = forms.IntegerField(required=False, min_value=1, max_value=MAX_SKILL_ID)
+    name = SkillNameField(required=False)
+
+    def clean(self):
+        data = super().clean()
+        if not self.errors and bool(data.get("skill_id")) == bool(data.get("name")):
+            raise ValidationError("Выберите навык или введите его название.")
         return data
 
 
@@ -81,7 +112,8 @@ class SkillNamesField(forms.Field):
     widget = forms.SelectMultiple
 
     def clean(self, values):
-        names = [SkillNameField().clean(value) for value in (values or [])]
+        field = SkillNameField()
+        names = [field.clean(value) for value in (values or [])]
         return list(dict.fromkeys(names))
 
 
@@ -107,16 +139,15 @@ class ProfileForm(EmailValidationMixin, forms.ModelForm):
 
     def clean_avatar(self):
         avatar = self.cleaned_data.get("avatar")
-        if isinstance(avatar, UploadedFile) and avatar.size > 5 * 1024 * 1024:
-            raise ValidationError("Размер аватара не должен превышать 5 МБ.")
+        if isinstance(avatar, UploadedFile) and avatar.size > MAX_AVATAR_SIZE_BYTES:
+            raise ValidationError(f"Размер аватара не должен превышать {MAX_AVATAR_SIZE_MB} МБ.")
         return avatar
 
     def save_skills(self, user):
-        if self.cleaned_data["update_skills"]:
-            names = self.cleaned_data["skill_names"]
-            user.skills.set(
-                [find_or_create_skill(name)[0] for name in sorted(names, key=str.casefold)]
-            )
+        if not self.cleaned_data["update_skills"]:
+            return
+        names = sorted(self.cleaned_data["skill_names"], key=str.casefold)
+        user.skills.set([Skill.objects.get_or_create_by_name(name)[0] for name in names])
 
 
 class AdminUserCreationForm(EmailValidationMixin, UserCreationForm):
@@ -128,4 +159,20 @@ class AdminUserCreationForm(EmailValidationMixin, UserCreationForm):
 class AdminUserChangeForm(EmailValidationMixin, UserChangeForm):
     class Meta(UserChangeForm.Meta):
         model = User
-        fields = "__all__"
+        fields = (
+            "email",
+            "password",
+            "name",
+            "surname",
+            "avatar",
+            "phone",
+            "github_url",
+            "about",
+            "skills",
+            "favorites",
+            "is_active",
+            "is_staff",
+            "is_superuser",
+            "groups",
+            "user_permissions",
+        )

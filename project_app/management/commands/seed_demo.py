@@ -4,10 +4,10 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from project_app.models import Project
-from user_app.models import User
-from user_app.skills import find_or_create_skill
+from user_app.models import Skill, User
 
-PROFILES = [
+DEMO_PASSWORD_BYTES = 16
+DEMO_PROFILES = [
     {
         "email": "anna@teamfinder.example",
         "name": "Анна",
@@ -60,13 +60,13 @@ class Command(BaseCommand):
     help = "Добавить демонстрационные профили, навыки и проекты для локальной проверки."
 
     def handle(self, *args, **options):
-        created = []
+        created_profiles = []
         with transaction.atomic():
-            for profile in PROFILES:
+            for profile in DEMO_PROFILES:
                 if User.objects.filter(email__iexact=profile["email"]).exists():
                     continue
 
-                password = token_urlsafe(16)
+                password = token_urlsafe(DEMO_PASSWORD_BYTES)
                 user = User.objects.create_user(
                     email=profile["email"],
                     name=profile["name"],
@@ -74,7 +74,9 @@ class Command(BaseCommand):
                     about=profile["about"],
                     password=password,
                 )
-                user.skills.add(*(find_or_create_skill(name)[0] for name in profile["skills"]))
+                for name in profile["skills"]:
+                    skill, _ = Skill.objects.get_or_create_by_name(name)
+                    user.skills.add(skill)
                 project = Project.objects.create(
                     name=profile["project"],
                     description=profile["description"],
@@ -82,19 +84,20 @@ class Command(BaseCommand):
                     status=profile.get("status", Project.Status.OPEN),
                 )
                 project.participants.add(user)
-                created.append((user, project, password))
+                created_profiles.append((user, project, password))
 
-            if len(created) > 1:
-                user = created[1][0]
-                project = created[0][1]
-                if project.status == Project.Status.OPEN:
-                    project.participants.add(user)
-                user.favorites.add(project)
+            if len(created_profiles) >= 2:
+                (_, first_project, _), (teammate, _, _) = created_profiles[:2]
+                if first_project.status == Project.Status.OPEN:
+                    first_project.participants.add(teammate)
+                teammate.favorites.add(first_project)
 
-        if not created:
+        if not created_profiles:
             self.stdout.write("Демонстрационные аккаунты уже существуют.")
             return
 
-        self.stdout.write(self.style.SUCCESS(f"Создано аккаунтов и проектов: {len(created)}."))
-        for user, _, password in created:
+        self.stdout.write(
+            self.style.SUCCESS(f"Создано аккаунтов и проектов: {len(created_profiles)}.")
+        )
+        for user, _, password in created_profiles:
             self.stdout.write(f"{user.email} — {password}")

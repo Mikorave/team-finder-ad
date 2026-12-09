@@ -12,7 +12,7 @@ class UserAdmin(BaseUserAdmin):
     list_display = ("email", "name", "surname", "is_active", "is_staff")
     list_filter = ("is_active", "is_staff", "is_superuser", "skills")
     search_fields = ("email", "name", "surname")
-    ordering = ("-date_joined",)
+    ordering = ()
     readonly_fields = ("last_login", "date_joined")
     filter_horizontal = ("skills", "favorites", "groups", "user_permissions")
     fieldsets = (

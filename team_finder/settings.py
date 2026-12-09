@@ -10,11 +10,6 @@ DEBUG = config("DJANGO_DEBUG", default=False, cast=bool)
 
 ALLOWED_HOSTS = config("DJANGO_ALLOWED_HOSTS", default="localhost,127.0.0.1,[::1]", cast=Csv())
 
-TASK_VERSION = config("TASK_VERSION", default=2, cast=int)
-if TASK_VERSION != 2:
-    raise ValueError("Для этого проекта TASK_VERSION должен быть равен 2.")
-
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -43,7 +38,7 @@ ROOT_URLCONF = "team_finder.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / f"templates_var{TASK_VERSION}"],
+        "DIRS": [BASE_DIR / "templates_var2"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [

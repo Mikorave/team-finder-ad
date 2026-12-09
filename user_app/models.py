@@ -5,15 +5,23 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .avatars import create_avatar
-from .managers import UserManager
+from .constants import (
+    PERSON_NAME_MAX_LENGTH,
+    PHONE_NUMBER_MAX_LENGTH,
+    PROFILE_ABOUT_MAX_LENGTH,
+    SKILL_NAME_MAX_LENGTH,
+)
+from .managers import SkillManager, UserManager
 from .validators import normalize_phone, validate_github_url, validate_phone
 
 
 class Skill(models.Model):
-    name = models.CharField("Название", max_length=124, unique=True)
+    name = models.CharField("Название", max_length=SKILL_NAME_MAX_LENGTH, unique=True)
+
+    objects = SkillManager()
 
     class Meta:
-        ordering = ["name"]
+        ordering = [Lower("name"), "name"]
         verbose_name = "навык"
         verbose_name_plural = "навыки"
         constraints = [
@@ -26,12 +34,17 @@ class Skill(models.Model):
 
 class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField("Электронная почта", unique=True)
-    name = models.CharField("Имя", max_length=124)
-    surname = models.CharField("Фамилия", max_length=124)
+    name = models.CharField("Имя", max_length=PERSON_NAME_MAX_LENGTH)
+    surname = models.CharField("Фамилия", max_length=PERSON_NAME_MAX_LENGTH)
     avatar = models.ImageField("Аватар", upload_to="avatars/%Y/%m/", blank=True)
-    phone = models.CharField("Телефон", max_length=12, blank=True, validators=[validate_phone])
+    phone = models.CharField(
+        "Телефон",
+        max_length=PHONE_NUMBER_MAX_LENGTH,
+        blank=True,
+        validators=[validate_phone],
+    )
     github_url = models.URLField("GitHub", blank=True, validators=[validate_github_url])
-    about = models.TextField("О себе", max_length=256, blank=True)
+    about = models.TextField("О себе", max_length=PROFILE_ABOUT_MAX_LENGTH, blank=True)
     skills = models.ManyToManyField(Skill, verbose_name="Навыки", related_name="users", blank=True)
     favorites = models.ManyToManyField(
         "project_app.Project",

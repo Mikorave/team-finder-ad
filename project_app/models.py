@@ -2,13 +2,19 @@ from django.conf import settings
 from django.db import models
 from django.urls import reverse
 
+PROJECT_NAME_MAX_LENGTH = 200
+PROJECT_STATUS_MAX_LENGTH = 6
+
+
+class ProjectStatus(models.TextChoices):
+    OPEN = "open", "Открыт"
+    CLOSED = "closed", "Закрыт"
+
 
 class Project(models.Model):
-    class Status(models.TextChoices):
-        OPEN = "open", "Открыт"
-        CLOSED = "closed", "Закрыт"
+    Status = ProjectStatus
 
-    name = models.CharField("Название", max_length=200)
+    name = models.CharField("Название", max_length=PROJECT_NAME_MAX_LENGTH)
     description = models.TextField("Описание", blank=True)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -18,7 +24,12 @@ class Project(models.Model):
     )
     created_at = models.DateTimeField("Дата публикации", auto_now_add=True, db_index=True)
     github_url = models.URLField("GitHub", blank=True)
-    status = models.CharField("Статус", max_length=6, choices=Status.choices, default=Status.OPEN)
+    status = models.CharField(
+        "Статус",
+        max_length=PROJECT_STATUS_MAX_LENGTH,
+        choices=Status.choices,
+        default=Status.OPEN,
+    )
     participants = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         verbose_name="Участники",
@@ -32,7 +43,8 @@ class Project(models.Model):
         verbose_name_plural = "проекты"
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(status__in=["open", "closed"]), name="valid_project_status"
+                condition=models.Q(status__in=ProjectStatus.values),
+                name="valid_project_status",
             ),
         ]
 
